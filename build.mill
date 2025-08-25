@@ -10,6 +10,7 @@ import mill.javalib.TestModule.Junit4
 import mill.javalib.publish.PomSettings
 import mill.javalib.{CoursierModule, JavaModule}
 import mill.kotlinlib.*
+import mill.kotlinlib.ksp.Ksp2Module
 
 object androidSdkModule0 extends AndroidSdkModule {
   def buildToolsVersion = "36.0.0"
@@ -206,7 +207,7 @@ trait AndroidCompose extends AndroidKotlinLib {
   override def androidEnableCompose: T[Boolean] = Task { true }
 }
 
-trait AndroidHiltLib extends AndroidKotlinLib with AndroidHiltSupport {
+trait AndroidHiltLib extends AndroidKotlinLib, Ksp2Module, AndroidHiltSupport {
   override def kspVersion: T[String] = Versions.kspVersion
   override def kotlinLanguageVersion: T[String] = Versions.kotlinLanguageVersion
 
@@ -220,9 +221,6 @@ trait AndroidHiltLib extends AndroidKotlinLib with AndroidHiltSupport {
     mvn"com.google.dagger:hilt-android:2.57"
   )
 
-  override def kspKotlincOptions: T[Seq[String]] = super.kspKotlincOptions() ++ Seq(
-    "-Xannotation-default-target=param-property"
-  )
 
 }
 
