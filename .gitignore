@@ -17,3 +17,5 @@ local.properties
 out
 .metals
 .vscode
+.idea
+.bsp
