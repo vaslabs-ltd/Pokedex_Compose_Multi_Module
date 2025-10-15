@@ -18,7 +18,12 @@ object androidSdkModule0 extends AndroidSdkModule {
   override def cmdlineToolsVersion = "19.0"
 }
 
-object database extends AndroidHiltLib, AndroidKotlinModule {
+trait androidConfiguration extends AndroidModule {
+  override def androidNonTransitiveRClass = true
+}
+
+
+object database extends AndroidHiltLib, AndroidKotlinModule, androidConfiguration {
   override def androidNamespace: String = "com.nicos.database"
 
   override def mvnDeps: T[Seq[Dep]] = super.mvnDeps() ++ Seq(
@@ -40,7 +45,7 @@ object database extends AndroidHiltLib, AndroidKotlinModule {
 
 }
 
-object network extends AndroidHiltLib {
+object network extends AndroidHiltLib, androidConfiguration {
   override def androidNamespace: String = "com.nicos.network"
 
   override def moduleDeps: Seq[JavaModule] = super.moduleDeps ++ Seq(database)
@@ -54,7 +59,7 @@ object network extends AndroidHiltLib {
   object test extends AndroidKotlinTestModule with TestModule.Junit4
 }
 
-object compose_ui extends AndroidHiltCompose {
+object compose_ui extends AndroidHiltCompose, androidConfiguration {
   override def moduleDeps: Seq[JavaModule] = super.moduleDeps ++ Seq(network)
 
   override def repositoriesTask: Task[Seq[Repository]] = Task.Anon {
@@ -106,7 +111,7 @@ object compose_ui extends AndroidHiltCompose {
 
 }
 
-object navigation extends AndroidCompose {
+object navigation extends AndroidCompose, androidConfiguration {
   override def moduleDeps: Seq[JavaModule] = super.moduleDeps ++ Seq(compose_ui)
   override def androidNamespace: String = "com.nicos.navigation"
 
@@ -125,7 +130,7 @@ object navigation extends AndroidCompose {
 
 }
 
-object app extends AndroidAppKotlinModule, AndroidR8AppModule, AndroidHiltCompose {
+object app extends AndroidAppKotlinModule, AndroidR8AppModule, AndroidHiltCompose, androidConfiguration {
 
   override def moduleDeps: Seq[JavaModule] = super.moduleDeps ++ Seq(navigation)
 
@@ -135,9 +140,7 @@ object app extends AndroidAppKotlinModule, AndroidR8AppModule, AndroidHiltCompos
 
   def androidDebugSettings: T[AndroidBuildTypeSettings] = Task {
     AndroidBuildTypeSettings(
-      isMinifyEnabled = true,
-      isShrinkEnabled = true
-    )
+      isMinifyEnabled = true    )
   }
 
   override def androidProjectProguardFiles: T[Seq[PathRef]] = Task.Sources(
